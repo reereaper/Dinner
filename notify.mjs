@@ -81,8 +81,10 @@ if (test === '0' || test === '1') for (const s of subs) if (!gone.has(s) && get(
 }
 const awake = hour >= 9 && hour < 22;
 if (awake && today >= date - AHEAD && today < date && !pick) await tell('sent:' + k + ':ask', true, who, { title: name(who) + ', pick our dinner', body: 'Tap to choose the next big dinner.', tag: 'ask' });
-if (awake && pick && today < date) await tell('sent:' + k + ':pick', pick, 1 - who, { title: name(who) + ' chose ' + pick, body: 'Tap to see the shopping list.', tag: 'pick' });
+if (awake && pick && (today < date || get('sent:' + k + ':day') === true)) await tell('sent:' + k + ':pick', pick, 1 - who, { title: name(who) + ' chose ' + pick, body: 'Tap to see the shopping list.', tag: 'pick' });
 if (awake && today === date) await tell('sent:' + k + ':day', true, 'all', { title: 'Big dinner tonight' + (pick ? ': ' + pick : ''), body: pick ? 'Tap to see the shopping list.' : 'No dish chosen yet. Tap to choose.', tag: 'day' });
+
+if (pick && changes['sent:' + k + ':day']) set('sent:' + k + ':pick', pick); // the dinner day message already named the dish
 
 // Save, without overwriting anything a phone changed in the meantime
 if (Object.keys(changes).length) for (let i = 0, cur = first; ; i++) {
