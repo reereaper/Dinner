@@ -1,0 +1,25 @@
+name: Dinner notifications
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency: dinner-notifications
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Get the files
+        run: git clone --depth 1 "https://github.com/$GITHUB_REPOSITORY" .
+      - name: Send what is due
+        env:
+          SYNC_LINK: ${{ secrets.SYNC_LINK }}
+        run: node notify.mjs
+      - name: Keep this timer switched on
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/notify.yml/enable"
