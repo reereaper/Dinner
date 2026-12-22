@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<title>Our big dinner</title>
+<meta name="claude:search" content="A dinner picker for two people who take turns. It offers three dishes from an editable pool, saves the chosen one, and passes the turn after the meal is cooked. Blue and white tile style.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f8;--card:#fff;--ink:#14224a;--blue:#1d46a5;--on:#fff;--sun:#f2b63d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1630;--card:#18244a;--ink:#eef2ff;--blue:#8fb0ff;--on:#0e1630;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1630;--card:#18244a;--ink:#eef2ff;--blue:#8fb0ff;--on:#0e1630;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Figtree,system-ui,sans-serif}
+main{max-width:34rem;margin:auto;padding:1.5rem}
+h1,h2{font-family:Fraunces,Georgia,serif;line-height:1.15}
+h1{font-size:2.2rem;margin:.5rem 0;border-bottom:8px dotted var(--sun);padding-bottom:.75rem}
+button,input{font:inherit;border-radius:6px;border:2px solid var(--blue);padding:.8rem 1rem}
+button{cursor:pointer;background:var(--blue);color:var(--on);font-weight:600}
+.dish{display:block;width:100%;margin:.6rem 0;background:var(--card);color:var(--ink);text-align:left;font:600 1.35rem Fraunces,Georgia,serif;padding:1.2rem}
+.quiet{background:transparent;color:var(--blue)}
+input{background:var(--card);color:var(--ink);flex:1;min-width:0}
+form{display:flex;gap:.5rem}
+li{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:.3rem 0}
+ul{padding:0}
+li button{padding:.3rem .7rem}
+details{margin-top:2rem}
+#board h2{font-size:2.6rem;margin:1rem 0 .2rem}#board p{font-size:1.4rem;margin:.2rem 0}label{display:block;padding:.35rem 0}textarea{width:100%;box-sizing:border-box;font:inherit;border-radius:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>Our big dinner</h1>
+<section id="board" aria-live="polite"></section>
+<section id="stage" aria-live="polite"></section>
+<section id="shop"></section>
+<details><summary>Our names (saved on this device only)</summary><input id="n0" aria-label="First cook"> <input id="n1" aria-label="Second cook"></details>
+<details>
+<summary>Dishes in the pool</summary>
+<ul id="list"></ul>
+<form id="add"><input id="new" aria-label="New dish" placeholder="New dish" required><button>Add dish</button></form>
+</details>
+</main>
+<script>
+const names=['Cook 1','Cook 2'];
+let s={turn:0,pick:null,shown:[],pool:['Dumplings','Fresh pasta','Homemade pizza','Chicken curry','Tacos','Bacalhau à Brás','Risotto','Ramen']};
+try{s=JSON.parse(localStorage.getItem('dinner'))||s}catch(e){}
+const save=()=>{try{localStorage.setItem('dinner',JSON.stringify(s))}catch(e){}};
+const el=(tag,text,fn,cls)=>{const x=document.createElement(tag);x.textContent=text;if(fn)x.onclick=fn;if(cls)x.className=cls;return x};
+function deal(){
+  const fresh=s.pool.filter(d=>!s.shown.includes(d));
+  const rest=s.pool.filter(d=>s.shown.includes(d));
+  const mix=a=>a.sort(()=>Math.random()-.5);
+  s.shown=[...mix(fresh),...mix(rest)].slice(0,3);
+}
+function draw(){
+  s.shown=s.shown.filter(d=>s.pool.includes(d));
+  if(s.shown.length<Math.min(3,s.pool.length))deal();
+  const st=document.getElementById('stage');st.textContent='';
+  if(s.pick){
+    st.append(el('p','Next dinner'),el('h2',s.pick),
+      el('button','Send choice',()=>{const t='Next big dinner: '+s.pick;if(navigator.share)navigator.share({text:t}).catch(()=>{});else location.href='sms:?&body='+encodeURIComponent(t)}),' ',
+      el('button','Change dish',()=>{s.pick=null;done()},'quiet'));
+  }else{
+    st.append(el('h2','Choose the next dinner'));
+    s.shown.forEach(d=>st.append(el('button',d,()=>{s.pick=d;done()},'dish')));
+    st.append(el('button','Show different dishes',()=>{deal();done()},'quiet'));
+    if(!s.pool.length)st.append(el('p','Add a dish below to start.'));
+  }
+  shop();
+  const list=document.getElementById('list');list.textContent='';
+  s.pool.forEach(d=>{const li=el('li',d);li.append(el('button','Remove',()=>{s.pool=s.pool.filter(x=>x!==d);if(s.pick===d)s.pick=null;done()},'quiet'));list.append(li)});
+}
+function done(){save();draw();if(typeof cycle==='function'&&s.k!==undefined)board()}
+document.getElementById('add').onsubmit=e=>{e.preventDefault();const i=document.getElementById('new'),v=i.value.trim();if(v&&!s.pool.includes(v))s.pool.push(v);i.value='';done()};
+if(!s.pick&&!s.shown.length&&s.turn===0)s.shown=['Dumplings','Fresh pasta','Homemade pizza'].filter(d=>s.pool.includes(d));
+const START=Date.UTC(2027,0,9),DAY=864e5;
+function cycle(){const n=new Date(),t=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate());
+  const k=Math.max(0,Math.ceil((t-START)/(14*DAY)));return{k,date:START+k*14*DAY,days:(START+k*14*DAY-t)/DAY}}
+function board(){
+  const c=cycle();if(s.k!==c.k){s.k=c.k;s.pick=null;s.got=[];save();draw()}
+  const who=(s.names||['Cook 1','Cook 2'])[c.k%2];
+  const date=new Date(c.date).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
+  const b=document.getElementById('board');b.textContent='';
+  b.append(el('h2',c.days===0?'Dinner is tonight!':c.days+(c.days===1?' day':' days')+' to dinner'),el('p',date),
+    el('p',s.pick?'On the menu: '+s.pick:who+(c.days>7?' chooses in '+(c.days-7)+' days':', time to choose!')));
+}
+const LISTS={'Dumplings':'Flour\nMince or mushrooms\nSpring onions\nGinger\nGarlic\nSoy sauce','Fresh pasta':'Flour\nEggs\nTomatoes\nGarlic\nParmesan\nBasil','Homemade pizza':'Flour\nYeast\nPassata\nMozzarella\nToppings'};
+function shop(){
+  const x=document.getElementById('shop');x.textContent='';if(!s.pick)return;
+  s.lists=s.lists||{};s.got=s.got||[];
+  const text=s.lists[s.pick]||LISTS[s.pick]||'';
+  x.append(el('h2','Shopping'));
+  text.split('\n').filter(Boolean).forEach(i=>{const l=el('label',' '+i),t=document.createElement('input');t.type='checkbox';t.checked=s.got.includes(i);
+    t.onchange=()=>{s.got=t.checked?[...s.got,i]:s.got.filter(g=>g!==i);save()};l.prepend(t);x.append(l)});
+  const d=document.createElement('details'),a=document.createElement('textarea');a.rows=6;a.value=text;a.setAttribute('aria-label','Shopping list');
+  a.onchange=()=>{s.lists[s.pick]=a.value;done()};d.append(el('summary','Edit list, one item per line'),a);x.append(d);
+}
+[0,1].forEach(i=>{const f=document.getElementById('n'+i);f.value=(s.names||['Cook 1','Cook 2'])[i];f.onchange=()=>{s.names=s.names||['Cook 1','Cook 2'];s.names[i]=f.value.trim()||'Cook '+(i+1);done();board()}});
+draw();board();setInterval(board,60000);
+</script>
+</body>
+</html>
