@@ -107,17 +107,18 @@ const el=(tag,text,cls,fn)=>{const x=document.createElement(tag);if(text!=null)x
 const btn=(text,cls,fn,key)=>{const b=el('button',text,cls,fn);b.type='button';b.dataset.key=key||text;return b};
 
 /* ---------- Dates (all in UTC day numbers, so clock changes cannot shift a day) ---------- */
-const DAY=864e5,FIRST=Date.UTC(2027,0,9)/DAY,EVERY=14,AHEAD=7;
+const DAY=864e5,FIRST=Date.UTC(2027,0,7)/DAY,EVERY=14,AHEAD=5; // dinner on Thursdays, choosing on the Saturday before
+const TRY=new URLSearchParams(location.search).get('try')==='1'; // practice run: nothing is saved or shared
 const today=()=>{const n=new Date();return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/DAY};
 const fmt=(d,o)=>new Date(d*DAY).toLocaleDateString('en-GB',{timeZone:'UTC',...o}).replace(',','');
 const long=d=>fmt(d,{weekday:'long',day:'numeric',month:'long'});
-const cycle=()=>{const t=today(),k=Math.max(0,Math.ceil((t-FIRST)/EVERY)),date=FIRST+k*EVERY;return{k,date,choose:date-AHEAD,days:date-t,open:t>=date-AHEAD}};
+const cycle=()=>{const t=today(),k=Math.max(0,Math.ceil((t-FIRST)/EVERY)),date=FIRST+k*EVERY;return{k,date,choose:date-AHEAD,days:date-t,open:TRY||t>=date-AHEAD}};
 
 /* ---------- Saved data: every fact is key -> [value, time], newest wins, so two phones can edit at once ---------- */
 const DISHES=['Dumplings','Fresh pasta','Homemade pizza','Chicken curry','Tacos','Bacalhau à Brás','Risotto','Ramen'];
 const LISTS={'Dumplings':'Flour\nMince or mushrooms\nSpring onions\nGinger\nGarlic\nSoy sauce','Fresh pasta':'Flour\nEggs\nTomatoes\nGarlic\nParmesan\nBasil','Homemade pizza':'Flour\nYeast\nPassata\nMozzarella\nToppings'};
 const read=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
-const write=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const write=(k,v)=>{if(!TRY)try{localStorage.setItem(k,v)}catch(e){}};
 let D={};
 const get=k=>Object.hasOwn(D,k)?D[k][0]:undefined;
 function set(k,v){D[k]=[v,Math.max(Date.now(),(Object.hasOwn(D,k)?D[k][1]:0)+1)];keep();render();sync()}
@@ -145,6 +146,7 @@ function merge(a,b,bWins){const out={...a};for(const k in b){const x=Object.hasO
   if(!x||bWins||y[1]>x[1]||(y[1]===x[1]&&JSON.stringify(y[0])>JSON.stringify(x[0])))out[k]=y}return out}
 const same=(a,b)=>{const s=o=>JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]]));return s(a)===s(b)};
 
+if(TRY)delete D['pick:'+cycle().k];
 let me=read('me'); // '0', '1' or 'shared': stays on this device
 const names=()=>[get('name0'),get('name1')];
 const nm=i=>names()[i]||'Cook '+(i+1);
@@ -199,10 +201,11 @@ function drawGate(ready){
   g.append(el('h1','Our big dinner'),a,el('h2','Already set up on another device?'),b);
 }
 function drawPanel(){
-  const p=$('panel'),c=cycle(),who=c.k%2,pick=get('pick:'+c.k),mine=me==='shared'||+me===who,wide=wideMQ.matches;
+  const p=$('panel'),c=cycle(),who=TRY&&(me==='0'||me==='1')?+me:c.k%2,pick=get('pick:'+c.k),mine=me==='shared'||+me===who,wide=wideMQ.matches;
   p.textContent='';
   const choosing=c.open&&!pick&&mine;
   p.className=choosing&&!wide?'':'card';
+  if(TRY)p.append(el('p','Practice run. Nothing is saved.','note'),btn('Finish practice','quiet',()=>location.replace('./')));
   if(choosing){
     p.append(el('h1',nm(who)+', pick our dinner'),el('p',c.days===0?'For tonight!':'For '+long(c.date),'line'));
     const box=el('div',null,'pick'),t=three(c.k);
@@ -282,7 +285,7 @@ function connect(v){
   if(!v)return note('Not connected');note('Connecting...');sync();
 }
 async function sync(){
-  if(!link)return;if(busy){again=true;return}busy=true;const url=link,join=firstTime;
+  if(!link||TRY)return;if(busy){again=true;return}busy=true;const url=link,join=firstTime;
   try{
     const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw r.status;
     let v=await r.json();if(typeof v==='string')v=JSON.parse(v);
@@ -302,9 +305,9 @@ const canPush='serviceWorker'in navigator&&'PushManager'in window&&'Notification
 const appleTouch=/iPhone|iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 const bellOn=()=>canPush&&read('push')==='on'&&Notification.permission==='granted';
 const dev=read('dev')||Math.random().toString(36).slice(2,10);write('dev',dev);
-if(canPush)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(canPush){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.onmessage=e=>{if(e.data==='try')location.assign('./?try=1')}}
 async function bell(ask){
-  const pub=get('pub');if(!canPush||!link||!pub||me===null||bellBusy)return;
+  const pub=get('pub');if(TRY||!canPush||!link||!pub||me===null||bellBusy)return;
   if(!ask&&!bellOn())return;
   const seen=[pub,me,JSON.stringify(get('sub:'+dev))].join('|');if(!ask&&seen===bellSeen)return;
   bellBusy=true;
@@ -313,7 +316,7 @@ async function bell(ask){
     const m=(await navigator.serviceWorker.ready).pushManager;let x=await m.getSubscription();
     if(x&&read('pub')!==pub){await x.unsubscribe();x=null}
     if(!x)x=await m.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(pub.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});
-    write('pub',pub);const j=x.toJSON(),v={e:j.endpoint,p:j.keys.p256dh,a:j.keys.auth,w:me};
+    write('pub',pub);const j=x.toJSON(),v={e:j.endpoint,p:j.keys.p256dh,a:j.keys.auth,w:me,n:2};
     if(JSON.stringify(get('sub:'+dev))!==JSON.stringify(v))set('sub:'+dev,v);
     bellSeen=[pub,me,JSON.stringify(v)].join('|');bellNote='';
   }catch(e){bellNote=Notification.permission==='denied'?'Notifications are blocked. Allow them for this app in your phone settings.':'That did not work. Please try again.'}
@@ -322,7 +325,8 @@ async function bell(ask){
 async function bellOff(){write('push','off');set('sub:'+dev,null);bellSeen='';try{const x=await(await navigator.serviceWorker.ready).pushManager.getSubscription();if(x)await x.unsubscribe()}catch(e){}render(true)}
 function drawBell(box,full){
   const say=t=>box.append(el('p',t,'note'));
-  if(bellOn()){if(full){say('Notifications are on for this device.');box.append(btn('Turn off notifications','quiet',bellOff))}return}
+  if(TRY)return;
+  if(bellOn()){if(full){say('Notifications are on for this device.');box.append(btn('Try a choosing day','quiet',()=>location.assign('./?try=1')));box.append(btn('Turn off notifications','quiet',bellOff))}return}
   if(!canPush){if(appleTouch)say('To get notifications: tap Share, then Add to Home Screen. Then open the app from there.');else if(full)say('This browser cannot show notifications.');return}
   if(!link||!get('pub')){if(full)say(link?'Not ready yet. Try again in 15 minutes.':'Add your sync link first.');return}
   box.append(btn('Turn on notifications','sun',()=>bell(true)));if(bellNote)say(bellNote);

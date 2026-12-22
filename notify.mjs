@@ -51,7 +51,7 @@ const D = first.v.d, get = k => Array.isArray(D[k]) ? D[k][0] : undefined, chang
 const set = (k, v) => { changes[k] = v; };
 
 // Same dates as the app, in UK time
-const DAY = 864e5, FIRST = Date.UTC(2027, 0, 9) / DAY;
+const DAY = 864e5, FIRST = Date.UTC(2027, 0, 7) / DAY, AHEAD = 5;
 const now = new Date(process.env.TEST_NOW || Date.now());
 const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', hourCycle: 'h23' }).formatToParts(now).map(x => [x.type, +x.value]));
 const today = Date.UTC(p.year, p.month - 1, p.day) / DAY, hour = p.hour;
@@ -75,8 +75,12 @@ for (const s of subs) if (get('hi:' + s.slice(4)) !== get(s).e.slice(-24)) { // 
   let r = 'fail'; try { r = await push(get(s), { title: 'Notifications are on', body: 'Tap to open Our big dinner.', tag: 'hi' }); } catch { console.log('A push failed'); }
   if (r === 'ok') set('hi:' + s.slice(4), get(s).e.slice(-24)); if (r === 'gone') { gone.add(s); set(s, null); }
 }
+const test = process.env.TEST_FOR; // a practice message, only when started by hand
+if (test === '0' || test === '1') for (const s of subs) if (!gone.has(s) && get(s).w === test) {
+  try { await push(get(s), { title: name(+test) + ', pick our dinner', body: 'This is only a test. Tap to try it.', tag: 'try', go: 'try' }); } catch { console.log('A push failed'); }
+}
 const awake = hour >= 9 && hour < 22;
-if (awake && today >= date - 7 && today < date && !pick) await tell('sent:' + k + ':ask', true, who, { title: name(who) + ', pick our dinner', body: 'Tap to choose the next big dinner.', tag: 'ask' });
+if (awake && today >= date - AHEAD && today < date && !pick) await tell('sent:' + k + ':ask', true, who, { title: name(who) + ', pick our dinner', body: 'Tap to choose the next big dinner.', tag: 'ask' });
 if (awake && pick && today < date) await tell('sent:' + k + ':pick', pick, 1 - who, { title: name(who) + ' chose ' + pick, body: 'Tap to see the shopping list.', tag: 'pick' });
 if (awake && today === date) await tell('sent:' + k + ':day', true, 'all', { title: 'Big dinner tonight' + (pick ? ': ' + pick : ''), body: pick ? 'Tap to see the shopping list.' : 'No dish chosen yet. Tap to choose.', tag: 'day' });
 
