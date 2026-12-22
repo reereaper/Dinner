@@ -218,7 +218,7 @@ function drawPanel(){
     const sameMonth=new Date(c.date*DAY).getUTCMonth()===new Date(c.choose*DAY).getUTCMonth();
     w.append(el('div',pick?'On the menu: '+pick:c.open?nm(who)+' is choosing now':nm(who)+' chooses on '+fmt(c.choose,{weekday:'short',day:'numeric',...(sameMonth?{}:{month:'long'})})));
     p.append(w);
-    if(pick&&mine){const r=el('div',null,'row');r.append(btn('Send choice','',()=>{const text='Next big dinner: '+pick;if(navigator.share)navigator.share({text}).catch(()=>{});else location.href='sms:?&body='+encodeURIComponent(text)}),btn('Change dish','quiet',()=>set('pick:'+c.k,null)));p.append(r)}
+    if(pick&&mine){if(link&&!TRY)p.append(el('p','Saved. You can both see it in the app.','note'));p.append(btn('Change dish','quiet',()=>set('pick:'+c.k,null)))}
     p.append(el('h2','Shopping'));
     if(!pick)p.append(el('p','Appears once a dish is chosen'));
     else{
