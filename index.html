@@ -116,7 +116,50 @@ const cycle=()=>{const t=today(),k=Math.max(0,Math.ceil((t-FIRST)/EVERY)),date=F
 
 /* ---------- Saved data: every fact is key -> [value, time], newest wins, so two phones can edit at once ---------- */
 const DISHES=['Dumplings','Fresh pasta','Homemade pizza','Chicken curry','Tacos','Bacalhau à Brás','Risotto','Ramen'];
-const LISTS={'Dumplings':'Flour\nMince or mushrooms\nSpring onions\nGinger\nGarlic\nSoy sauce','Fresh pasta':'Flour\nEggs\nTomatoes\nGarlic\nParmesan\nBasil','Homemade pizza':'Flour\nYeast\nPassata\nMozzarella\nToppings'};
+// Ready-made shopping lists: the first line whose words match the dish name is used
+const LISTS=[
+[/\b(dumplings?|gyoza)\b/,'Flour,Mince or mushrooms,Spring onions,Ginger,Garlic,Soy sauce'],
+[/\b(pizza)\b/,'Flour,Yeast,Passata,Mozzarella,Toppings'],
+[/\b(lasagn[ae])\b/,'Lasagne sheets,Beef mince,Onion,Carrot,Garlic,Tinned tomatoes,Tomato puree,Butter,Flour,Milk,Mozzarella,Parmesan'],
+[/\b(tacos?|burritos?|quesadillas?|fajitas?|enchiladas?)\b/,'Tortillas,Beef mince or chicken,Onion,Peppers,Taco seasoning,Tomatoes,Avocado,Lime,Coriander,Grated cheese,Soured cream'],
+[/\b(thai.*curry)\b/,'Thai curry paste,Coconut milk,Chicken or tofu,Green beans,Peppers,Fish sauce,Lime,Thai basil,Jasmine rice'],
+[/\b(katsu)\b/,'Chicken breasts,Flour,Eggs,Panko breadcrumbs,Onion,Carrot,Garlic,Curry powder,Chicken stock,Rice'],
+[/\b(chicken.*(curry|tikka|korma|masala)|butter chicken)\b/,'Chicken thighs,Onions,Garlic,Ginger,Curry powder,Tinned tomatoes,Coconut milk or yoghurt,Coriander,Rice,Naan bread'],
+[/\b(curry|dhal|dal)\b/,'Main ingredient,Onions,Garlic,Ginger,Curry powder,Tinned tomatoes,Coconut milk or yoghurt,Coriander,Rice,Naan bread'],
+[/\b(bacalhau.*bras)\b/,'Salt cod (soak it the day before),Potatoes or matchstick crisps,Eggs,Onions,Garlic,Olive oil,Black olives,Parsley'],
+[/\b(bacalhau)\b/,'Salt cod (soak it the day before),Potatoes,Onions,Garlic,Olive oil,Eggs,Black olives,Parsley'],
+[/\b(risotto)\b/,'Risotto rice,Mushrooms,Onion,Garlic,Vegetable stock,White wine,Butter,Parmesan,Parsley'],
+[/\b(ramen)\b/,'Ramen noodles,Pork belly or chicken,Eggs,Chicken stock,Miso paste,Soy sauce,Garlic,Ginger,Pak choi,Spring onions'],
+[/\b(pad thai)\b/,'Rice noodles,Prawns or chicken,Eggs,Bean sprouts,Spring onions,Garlic,Tamarind paste,Fish sauce,Peanuts,Lime'],
+[/\b(fried rice)\b/,'Rice,Eggs,Frozen peas,Carrot,Spring onions,Garlic,Soy sauce,Sesame oil'],
+[/\b(stir ?fry|noodles?)\b/,'Noodles,Chicken or tofu,Peppers,Broccoli,Carrot,Garlic,Ginger,Soy sauce,Sesame oil'],
+[/\b(sushi)\b/,'Sushi rice,Nori sheets,Sushi-grade fish,Cucumber,Avocado,Rice vinegar,Soy sauce,Wasabi,Pickled ginger'],
+[/\b(carbonara)\b/,'Spaghetti,Eggs,Guanciale or pancetta,Pecorino or Parmesan,Black pepper'],
+[/\b(bolognese|spag bol)\b/,'Spaghetti,Beef mince,Onion,Carrot,Celery,Garlic,Tinned tomatoes,Tomato puree,Parmesan'],
+[/\b(mac.*cheese)\b/,'Macaroni,Butter,Flour,Milk,Cheddar,Mustard,Breadcrumbs'],
+[/\b(gnocchi)\b/,'Potatoes,Flour,Egg,Butter,Sage,Parmesan'],
+[/\b(pesto)\b/,'Pasta,Basil,Pine nuts,Garlic,Parmesan,Olive oil'],
+[/\b(fresh pasta|homemade pasta)\b/,'Flour,Eggs,Tomatoes,Garlic,Parmesan,Basil'],
+[/\b(pasta|spaghetti)\b/,'Pasta,Tinned tomatoes,Onion,Garlic,Olive oil,Basil,Parmesan'],
+[/\b(burgers?)\b/,'Beef mince,Burger buns,Cheese slices,Lettuce,Tomato,Red onion,Gherkins,Ketchup,Potatoes for chips'],
+[/\b(fish and chips)\b/,'White fish fillets,Potatoes,Flour,Beer or sparkling water,Baking powder,Oil for frying,Peas,Lemon,Tartare sauce'],
+[/\b(roast)\b/,'Meat or nut roast,Potatoes,Carrots,Broccoli,Onions,Garlic,Rosemary,Gravy'],
+[/\b(shepherds pie|cottage pie)\b/,'Lamb or beef mince,Potatoes,Onion,Carrots,Peas,Tomato puree,Stock,Butter,Milk'],
+[/\b(sausages?|bangers)\b/,'Sausages,Potatoes,Onions,Peas,Butter,Milk,Gravy'],
+[/\b(chill?i)\b/,'Beef mince,Onion,Garlic,Peppers,Kidney beans,Tinned tomatoes,Chilli powder,Cumin,Rice,Soured cream'],
+[/\b(paella)\b/,'Paella rice,Chicken thighs,Prawns,Mussels,Onion,Red pepper,Garlic,Saffron,Smoked paprika,Chicken stock,Lemon'],
+[/\b(moussaka)\b/,'Aubergines,Lamb mince,Onion,Garlic,Tinned tomatoes,Cinnamon,Butter,Flour,Milk,Parmesan'],
+[/\b(feijoada)\b/,'Beans,Pork,Chourico,Bacon,Onion,Garlic,Bay leaves,Rice,Oranges,Greens'],
+[/\b((arroz de pato|duck rice))\b/,'Duck legs,Rice,Chourico,Onion,Garlic,Bay leaves,Orange'],
+[/\b(stew|casserole)\b/,'Stewing beef,Potatoes,Carrots,Onions,Garlic,Tomato puree,Beef stock,Red wine,Bay leaves'],
+[/\b(soup)\b/,'Vegetables,Onion,Garlic,Stock,Potatoes,Cream,Bread'],
+[/\b(steak)\b/,'Steaks,Potatoes,Salad leaves,Butter,Garlic,Rosemary,Black pepper'],
+[/\b(salmon)\b/,'Salmon fillets,New potatoes,Green beans,Lemon,Butter,Garlic,Dill'],
+[/\b(schnitzel)\b/,'Pork or chicken fillets,Flour,Eggs,Breadcrumbs,Lemon,Potatoes,Oil for frying'],
+[/\b(falafel)\b/,'Dried chickpeas (soak them the day before),Onion,Garlic,Parsley,Coriander,Cumin,Pitta bread,Tahini,Cucumber,Tomatoes'],
+];
+const plain=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'\u2019]/g,'').replace(/-/g,' ');
+const autoList=d=>{const n=plain(d),x=LISTS.find(l=>l[0].test(n));return x?x[1].split(',').join('\n'):''};
 const read=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const write=(k,v)=>{if(!TRY)try{localStorage.setItem(k,v)}catch(e){}};
 let D={};
@@ -154,7 +197,7 @@ const pool=()=>[...DISHES.filter(d=>get('dish:'+d)!==false),
   ...Object.keys(D).filter(k=>k.startsWith('dish:')&&D[k][0]===true&&!DISHES.includes(k.slice(5))).sort((a,b)=>D[a][1]-D[b][1]||(a<b?-1:1)).map(k=>k.slice(5))];
 const three=k=>{const p=pool(),n=p.length,s=n?(k+(get('round:'+k)||0))*3%n:0;return p.map((_,i)=>p[(s+i)%n]).slice(0,3)};
 const items=t=>String(t||'').split('\n').map(x=>x.trim()).filter((x,i,a)=>x&&a.indexOf(x)===i);
-const listOf=d=>{const v=get('list:'+d);return v===undefined?(LISTS[d]||''):v};
+const listOf=d=>get('list:'+d)||autoList(d); // your own edits always come first
 function eventsOn(d){
   const out=[],k=(d-FIRST)/EVERY,p=(d+AHEAD-FIRST)/EVERY;
   if(k>=0&&Number.isInteger(k)){const x=get('pick:'+k);out.push({c:'dinner',t:'Big dinner'+(x?': '+x:'')})}
@@ -224,7 +267,7 @@ function drawPanel(){
     else{
       const ul=el('ul',null,'shop');
       items(listOf(pick)).forEach(i=>{const key='got:'+c.k+':'+i,on=get(key)===true,li=el('li'),l=el('label'),b=el('input');b.type='checkbox';b.checked=on;b.dataset.key=key;b.onchange=()=>set(key,b.checked);l.append(b,el('span',i,on?'got':''));li.append(l);ul.append(li)});
-      p.append(ul.children.length?ul:el('p','Nothing on the list yet.'),btn('Edit list','quiet',()=>{$('listTitle').textContent=pick;$('listText').value=listOf(pick);$('listBox').dataset.dish=pick;$('listBox').showModal()}));
+      p.append(ul.children.length?ul:el('p','No ready-made list for this dish. Tap Edit list to add one.'),btn('Edit list','quiet',()=>{$('listTitle').textContent=pick;$('listText').value=listOf(pick);$('listBox').dataset.dish=pick;$('listBox').showModal()}));
     }
   }
   if(me!=='shared')drawBell(p);
