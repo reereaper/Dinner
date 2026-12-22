@@ -1,0 +1,1 @@
+{"name": "Our big dinner", "short_name": "Dinner", "start_url": "./", "display": "standalone", "background_color": "#eef2f8", "theme_color": "#1d46a5", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
