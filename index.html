@@ -5,127 +5,297 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b1020">
 <meta name="robots" content="noindex">
 <title>Our big dinner</title>
-<meta name="claude:search" content="A dinner picker for two people who take turns. It offers three dishes from an editable pool, saves the chosen one, and passes the turn after the meal is cooked. Blue and white tile style.">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef2f8;--card:#fff;--ink:#14224a;--blue:#1d46a5;--on:#fff;--sun:#f2b63d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1630;--card:#18244a;--ink:#eef2ff;--blue:#8fb0ff;--on:#0e1630;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0e1630;--card:#18244a;--ink:#eef2ff;--blue:#8fb0ff;--on:#0e1630;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Figtree,system-ui,sans-serif}
-main{max-width:34rem;margin:auto;padding:1.5rem}
-h1,h2{font-family:Fraunces,Georgia,serif;line-height:1.15}
-h1{font-size:2.2rem;margin:.5rem 0;border-bottom:8px dotted var(--sun);padding-bottom:.75rem}
-button,input{font:inherit;border-radius:6px;border:2px solid var(--blue);padding:.8rem 1rem}
-button{cursor:pointer;background:var(--blue);color:var(--on);font-weight:600}
-.dish{display:block;width:100%;margin:.6rem 0;background:var(--card);color:var(--ink);text-align:left;font:600 1.35rem Fraunces,Georgia,serif;padding:1.2rem}
-.quiet{background:transparent;color:var(--blue)}
-input{background:var(--card);color:var(--ink);flex:1;min-width:0}
-form{display:flex;gap:.5rem}
-li{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:.3rem 0}
-ul{padding:0}
-li button{padding:.3rem .7rem}
-details{margin-top:2rem}
-#board h2{font-size:2.6rem;margin:1rem 0 .2rem}#board p{font-size:1.4rem;margin:.2rem 0}label{display:block;padding:.35rem 0}textarea{width:100%;box-sizing:border-box;font:inherit;border-radius:6px}
+:root{--bg:#0b1020;--card:#18244a;--ink:#eef2ff;--blue:#1d46a5;--sun:#f2b63d;--navy:#14224a;--other:#3a4a7c;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 Figtree,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,p{margin:0}h1,h2{line-height:1.2}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;cursor:pointer;border-radius:14px;background:var(--blue);color:#fff;font-weight:700;min-height:48px;padding:8px 16px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+input,select,textarea{width:100%;background:var(--bg);border:2px solid #7f93d0;border-radius:12px;padding:10px 12px;min-height:48px}
+input[type=checkbox]{width:24px;height:24px;min-height:0;flex:none;margin:0;accent-color:var(--sun)}
+.sun{background:var(--sun);color:var(--navy)}
+.quiet{background:transparent;color:var(--ink);border:2px solid #7f93d0}
+.wide{width:100%}
+#app{padding:calc(24px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:20px;max-width:720px;margin:auto}
+#panel{display:flex;flex-direction:column;gap:14px}
+#panel.card{background:var(--card);border-radius:16px;padding:22px}
+#panel h2{font-size:22px}
+#panel h1{font-size:30px}
+.big{font-size:52px;font-weight:700;color:var(--sun);line-height:1.15}
+.line{font-size:20px}
+.pick{background:var(--sun);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.pick button{min-height:80px;background:var(--card);color:var(--ink);font-size:24px;overflow-wrap:anywhere}
+.shop{list-style:none;margin:0;padding:0}
+.shop label{display:flex;gap:12px;align-items:center;min-height:44px;overflow-wrap:anywhere}
+.got{text-decoration:line-through;opacity:.7}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 130px}
+#month{display:flex;flex-direction:column;gap:12px}
+.mhead{display:flex;align-items:center;gap:8px}.mhead h2{flex:1;font-size:24px}
+.mhead button{background:var(--card);min-width:48px;padding:8px 12px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wd{font-weight:600;text-align:center}
+.day{min-height:48px;background:var(--card);color:var(--ink);border-radius:6px;padding:4px;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:2px;font-size:15px;font-weight:400;text-align:left;overflow:hidden}
+.day.today{box-shadow:inset 0 0 0 2px #fff;font-weight:700}
+.chips{display:flex;flex-direction:column;gap:2px}
+.chip{height:6px;border-radius:3px;background:#8290c0;font-size:0}
+.chip.dinner{background:#5f8cff}.chip.picks{background:var(--sun)}
+.more{display:none}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px}
+.key span::before{content:"";display:inline-block;width:18px;height:6px;border-radius:3px;margin-right:6px;vertical-align:middle;background:#8290c0}
+.key .d::before{background:#5f8cff}.key .p::before{background:var(--sun)}
+#gate{padding:max(60px,14vh) 28px 40px;display:flex;flex-direction:column;gap:20px;max-width:460px;margin:auto}
+#gate h1{font-size:38px}#gate .who{min-height:130px;font-size:32px;overflow-wrap:anywhere}
+form,.stack{display:flex;flex-direction:column;gap:12px}
+label.f{display:flex;flex-direction:column;gap:6px;font-weight:600}
+dialog{background:var(--card);color:var(--ink);border:0;border-radius:18px;padding:22px;width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 60px);overflow:auto}
+dialog::backdrop{background:rgba(3,6,16,.75)}
+dialog h2{font-size:24px}dialog h3{font-size:19px;margin:14px 0 0}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;overflow-wrap:anywhere}
+.item button{flex:none}
+.note{font-size:16px}
+#status{font-weight:600}
+[hidden]{display:none!important}
+@media(min-width:600px){
+ .day{min-height:92px}
+ .chip,.chip.dinner,.chip.picks{height:auto;font-size:14px;line-height:1.2;font-weight:600;padding:2px 4px;border-radius:4px;background:var(--other);color:#fff;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+ .chip.dinner{background:var(--blue)}.chip.picks{background:var(--sun);color:var(--navy)}
+ .more{display:block;font-size:13px}.key{display:none}
+}
+@media(min-width:900px) and (min-height:600px){
+ #app{max-width:none;height:100dvh;flex-direction:row;padding-left:calc(24px + env(safe-area-inset-left));padding-right:calc(24px + env(safe-area-inset-right))}
+ #panel,#panel.card{flex:1 1 0;min-width:0;overflow:auto;background:var(--card);border-radius:16px;padding:22px}
+ #month{flex:0 0 67%}
+ .mhead h2{font-size:32px}
+ .grid{flex:1;min-height:0;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr)}
+ .day{min-height:0}
+ .push{margin-top:auto}
+}
 </style>
 </head>
 <body>
-<main>
-<h1>Our big dinner</h1>
-<section id="board" aria-live="polite"></section>
-<section id="stage" aria-live="polite"></section>
-<section id="shop"></section>
-<details><summary>Sync between devices</summary><input id="link" aria-label="Sync link" placeholder="Paste your sync link"><p id="status">Not connected</p></details>
-<details><summary>Our names (saved on this device only)</summary><input id="n0" aria-label="First cook"> <input id="n1" aria-label="Second cook"></details>
-<details>
-<summary>Dishes in the pool</summary>
-<ul id="list"></ul>
-<form id="add"><input id="new" aria-label="New dish" placeholder="New dish" required><button>Add dish</button></form>
-</details>
-</main>
+<main id="gate" hidden></main>
+<main id="app" hidden><section id="panel"></section><section id="month"></section></main>
+<dialog id="dayBox" aria-labelledby="dayTitle"><div class="stack">
+ <h2 id="dayTitle"></h2><div id="dayItems"></div>
+ <form id="addEvent"><label class="f">Add something<input id="evText" maxlength="60" required placeholder="For example: dentist"></label>
+ <label class="f">Repeat<select id="evRepeat"><option value="0">Just once</option><option value="7">Every week</option><option value="14">Every 2 weeks</option></select></label>
+ <button class="sun">Add</button></form><button class="quiet" data-close>Close</button></div></dialog>
+<dialog id="listBox" aria-labelledby="listTitle"><form id="listForm"><h2 id="listTitle"></h2>
+ <label class="f">One item per line<textarea id="listText" rows="9"></textarea></label><button class="sun">Save list</button><button type="button" class="quiet" data-close>Cancel</button></form></dialog>
+<dialog id="setBox" aria-labelledby="setTitle"><div class="stack"><h2 id="setTitle">Settings</h2>
+ <h3>This device belongs to</h3><div id="setMe" class="row"></div>
+ <h3>Names</h3><label class="f">First cook<input id="n0" maxlength="20"></label><label class="f">Second cook<input id="n1" maxlength="20"></label>
+ <h3>Sync</h3><form id="linkForm"><label class="f">Sync link<input id="link" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your sync link"></label><button>Save link</button></form>
+ <p id="status" role="status"></p><p class="note">Use the same link on every device. Anyone with the link can see and change this calendar, so keep it private.</p>
+ <h3>Dishes</h3><div id="dishes"></div><form id="addDish"><label class="f">New dish<input id="dishText" maxlength="40" required></label><button>Add dish</button></form>
+ <button class="quiet" data-close>Close</button></div></dialog>
 <script>
-const names=['Cook 1','Cook 2'];
-let s={turn:0,pick:null,shown:[],pool:['Dumplings','Fresh pasta','Homemade pizza','Chicken curry','Tacos','Bacalhau à Brás','Risotto','Ramen']};
-try{s=JSON.parse(localStorage.getItem('dinner'))||s}catch(e){}
-const save=()=>{try{localStorage.setItem('dinner',JSON.stringify(s))}catch(e){}};
-const el=(tag,text,fn,cls)=>{const x=document.createElement(tag);x.textContent=text;if(fn)x.onclick=fn;if(cls)x.className=cls;return x};
-function deal(){
-  const fresh=s.pool.filter(d=>!s.shown.includes(d));
-  const rest=s.pool.filter(d=>s.shown.includes(d));
-  const mix=a=>a.sort(()=>Math.random()-.5);
-  s.shown=[...mix(fresh),...mix(rest)].slice(0,3);
-}
-function draw(){
-  s.shown=s.shown.filter(d=>s.pool.includes(d));
-  if(s.shown.length<Math.min(3,s.pool.length))deal();
-  const st=document.getElementById('stage');st.textContent='';
-  if(s.pick){
-    st.append(el('p','Next dinner'),el('h2',s.pick),
-      el('button','Send choice',()=>{const t='Next big dinner: '+s.pick;if(navigator.share)navigator.share({text:t}).catch(()=>{});else location.href='sms:?&body='+encodeURIComponent(t)}),' ',
-      el('button','Change dish',()=>{s.pick=null;done()},'quiet'));
-  }else{
-    st.append(el('h2','Choose the next dinner'));
-    s.shown.forEach(d=>st.append(el('button',d,()=>{s.pick=d;done()},'dish')));
-    st.append(el('button','Show different dishes',()=>{deal();done()},'quiet'));
-    if(!s.pool.length)st.append(el('p','Add a dish below to start.'));
-  }
-  shop();
-  const list=document.getElementById('list');list.textContent='';
-  s.pool.forEach(d=>{const li=el('li',d);li.append(el('button','Remove',()=>{s.pool=s.pool.filter(x=>x!==d);if(s.pick===d)s.pick=null;done()},'quiet'));list.append(li)});
-}
-function done(){save();push();draw();if(typeof cycle==='function'&&s.k!==undefined)board()}
-document.getElementById('add').onsubmit=e=>{e.preventDefault();const i=document.getElementById('new'),v=i.value.trim();if(v&&!s.pool.includes(v))s.pool.push(v);i.value='';done()};
-if(!s.pick&&!s.shown.length&&s.turn===0)s.shown=['Dumplings','Fresh pasta','Homemade pizza'].filter(d=>s.pool.includes(d));
-const START=Date.UTC(2027,0,9),DAY=864e5;
-function cycle(){const n=new Date(),t=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate());
-  const k=Math.max(0,Math.ceil((t-START)/(14*DAY)));return{k,date:START+k*14*DAY,days:(START+k*14*DAY-t)/DAY}}
-function board(){
-  const c=cycle();if(s.k!==c.k){s.k=c.k;s.pick=null;s.got=[];save();draw()}
-  const who=(s.names||['Cook 1','Cook 2'])[c.k%2];
-  const date=new Date(c.date).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
-  const b=document.getElementById('board');b.textContent='';
-  b.append(el('h2',c.days===0?'Dinner is tonight!':c.days+(c.days===1?' day':' days')+' to dinner'),el('p',date),
-    el('p',s.pick?'On the menu: '+s.pick:who+(c.days>7?' chooses in '+(c.days-7)+' days':', time to choose!')));
-}
+'use strict';
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls,fn)=>{const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;if(fn)x.onclick=fn;return x};
+const btn=(text,cls,fn,key)=>{const b=el('button',text,cls,fn);b.type='button';b.dataset.key=key||text;return b};
+
+/* ---------- Dates (all in UTC day numbers, so clock changes cannot shift a day) ---------- */
+const DAY=864e5,FIRST=Date.UTC(2027,0,9)/DAY,EVERY=14,AHEAD=7;
+const today=()=>{const n=new Date();return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/DAY};
+const fmt=(d,o)=>new Date(d*DAY).toLocaleDateString('en-GB',{timeZone:'UTC',...o}).replace(',','');
+const long=d=>fmt(d,{weekday:'long',day:'numeric',month:'long'});
+const cycle=()=>{const t=today(),k=Math.max(0,Math.ceil((t-FIRST)/EVERY)),date=FIRST+k*EVERY;return{k,date,choose:date-AHEAD,days:date-t,open:t>=date-AHEAD}};
+
+/* ---------- Saved data: every fact is key -> [value, time], newest wins, so two phones can edit at once ---------- */
+const DISHES=['Dumplings','Fresh pasta','Homemade pizza','Chicken curry','Tacos','Bacalhau à Brás','Risotto','Ramen'];
 const LISTS={'Dumplings':'Flour\nMince or mushrooms\nSpring onions\nGinger\nGarlic\nSoy sauce','Fresh pasta':'Flour\nEggs\nTomatoes\nGarlic\nParmesan\nBasil','Homemade pizza':'Flour\nYeast\nPassata\nMozzarella\nToppings'};
-function shop(){
-  const x=document.getElementById('shop');x.textContent='';if(!s.pick)return;
-  s.lists=s.lists||{};s.got=s.got||[];
-  const text=s.lists[s.pick]||LISTS[s.pick]||'';
-  x.append(el('h2','Shopping'));
-  text.split('\n').filter(Boolean).forEach(i=>{const l=el('label',' '+i),t=document.createElement('input');t.type='checkbox';t.checked=s.got.includes(i);
-    t.onchange=()=>{s.got=t.checked?[...s.got,i]:s.got.filter(g=>g!==i);save();push()};l.prepend(t);x.append(l)});
-  const d=document.createElement('details'),a=document.createElement('textarea');a.rows=6;a.value=text;a.setAttribute('aria-label','Shopping list');
-  a.onchange=()=>{s.lists[s.pick]=a.value;done()};d.append(el('summary','Edit list, one item per line'),a);x.append(d);
+const read=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const write=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let D={};
+const get=k=>Object.hasOwn(D,k)?D[k][0]:undefined;
+function set(k,v){D[k]=[v,Math.max(Date.now(),(Object.hasOwn(D,k)?D[k][1]:0)+1)];keep();render();sync()}
+const keep=()=>write('home',JSON.stringify(D));
+function clean(raw){ // only accept well-formed entries, and drop finished dinners
+  const out={},k=cycle().k;
+  if(raw&&typeof raw==='object')for(const[key,e]of Object.entries(raw)){
+    if(!Array.isArray(e)||typeof e[1]!=='number')continue;
+    const m=/^(pick|round|got):(\d+)/.exec(key);if(m&&+m[2]<k)continue;
+    out[key]=[e[0],e[1]];
+  }
+  return out;
 }
-[0,1].forEach(i=>{const f=document.getElementById('n'+i);f.value=(s.names||['Cook 1','Cook 2'])[i];f.onchange=()=>{s.names=s.names||['Cook 1','Cook 2'];s.names[i]=f.value.trim()||'Cook '+(i+1);done();board()}});
-draw();board();setInterval(board,60000);
-let link='',dirty=false,busy=false;
-try{link=localStorage.getItem('link')||'';dirty=!!localStorage.getItem('dirty')}catch(e){}
-const note=t=>document.getElementById('status').textContent=t;
-const mark=v=>{dirty=v;try{localStorage.setItem('dirty',v?'1':'')}catch(e){}};
-const data=()=>JSON.stringify({k:s.k,pick:s.pick,pool:s.pool,lists:s.lists,got:s.got,names:s.names});
-async function send(){const sent=data();const r=await fetch(link,{method:'PUT',body:JSON.stringify(sent)});if(!r.ok)throw 0;if(sent===data())mark(false)}
-function push(){if(!link)return;mark(true);send().then(()=>note('Synced'),()=>note('Offline, will retry'))}
-async function pull(first){
-  if(!link||busy||/TEXTAREA|INPUT/.test(document.activeElement.tagName)&&!first)return;busy=true;
+function fromOld(o){ // the earlier version of the app
+  const out={},put=(k,v)=>out[k]=[v,1];if(!o||typeof o!=='object')return out;
+  (o.names||[]).forEach((n,i)=>{if(i<2&&n&&!/^Cook [12]$/.test(n))put('name'+i,String(n))});
+  if(Array.isArray(o.pool)){DISHES.forEach(d=>{if(!o.pool.includes(d))put('dish:'+d,false)});o.pool.forEach(d=>{if(!DISHES.includes(d))put('dish:'+d,true)})}
+  Object.entries(o.lists||{}).forEach(([d,t])=>put('list:'+d,String(t)));
+  if(Number.isInteger(o.k)){if(o.pick)put('pick:'+o.k,String(o.pick));(o.got||[]).forEach(g=>put('got:'+o.k+':'+g,true))}
+  return out;
+}
+const parse=o=>clean(o&&o.v===2?o.d:fromOld(o));
+try{const h=read('home');D=h?clean(JSON.parse(h)):parse(JSON.parse(read('dinner')))}catch(e){D={}}
+function merge(a,b,bWins){const out={...a};for(const k in b){const x=Object.hasOwn(a,k)&&a[k],y=b[k];
+  if(!x||bWins||y[1]>x[1]||(y[1]===x[1]&&JSON.stringify(y[0])>JSON.stringify(x[0])))out[k]=y}return out}
+const same=(a,b)=>{const s=o=>JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]]));return s(a)===s(b)};
+
+let me=read('me'); // '0', '1' or 'shared': stays on this device
+const names=()=>[get('name0'),get('name1')];
+const nm=i=>names()[i]||'Cook '+(i+1);
+const pool=()=>[...DISHES.filter(d=>get('dish:'+d)!==false),
+  ...Object.keys(D).filter(k=>k.startsWith('dish:')&&D[k][0]===true&&!DISHES.includes(k.slice(5))).sort((a,b)=>D[a][1]-D[b][1]||(a<b?-1:1)).map(k=>k.slice(5))];
+const three=k=>{const p=pool(),n=p.length,s=n?(k+(get('round:'+k)||0))*3%n:0;return p.map((_,i)=>p[(s+i)%n]).slice(0,3)};
+const items=t=>String(t||'').split('\n').map(x=>x.trim()).filter((x,i,a)=>x&&a.indexOf(x)===i);
+const listOf=d=>{const v=get('list:'+d);return v===undefined?(LISTS[d]||''):v};
+function eventsOn(d){
+  const out=[],k=(d-FIRST)/EVERY,p=(d+AHEAD-FIRST)/EVERY;
+  if(k>=0&&Number.isInteger(k)){const x=get('pick:'+k);out.push({c:'dinner',t:'Big dinner'+(x?': '+x:'')})}
+  if(p>=0&&Number.isInteger(p))out.push({c:'picks',t:nm(p%2)+' picks'});
+  for(const key in D){const e=D[key][0];if(!key.startsWith('ev:')||!e||typeof e!=='object')continue;
+    const gap=d-e.d,r=e.r===7||e.r===14?e.r:0;if(gap===0||(r&&gap>0&&gap%r===0))out.push({c:'',t:String(e.t),key,r})}
+  return out;
+}
+
+/* ---------- Screens ---------- */
+const wideMQ=matchMedia('(min-width:900px) and (min-height:600px)'),padMQ=matchMedia('(min-width:700px) and (min-height:600px)');
+const thisMonth=()=>{const d=new Date(Math.max(today(),Date.UTC(2027,0,1)/DAY)*DAY);return[d.getUTCFullYear(),d.getUTCMonth()]};
+let view=thisMonth(),lastDay=today(),lastSig='',openDay=null;
+function render(force){
+  if(today()!==lastDay){lastDay=today();view=thisMonth();D=clean(D);keep()}
+  const sig=JSON.stringify([D,me,view,lastDay,wideMQ.matches,padMQ.matches]);
+  if(sig===lastSig&&!force)return;lastSig=sig;
+  const f=document.activeElement&&document.activeElement.dataset.key;
+  const ready=names()[0]&&names()[1];
+  if(ready&&me===null&&padMQ.matches){me='shared';write('me',me)}
+  const gate=!ready||me===null;
+  $('gate').hidden=!gate;$('app').hidden=gate;
+  if(gate)drawGate(ready);else{$('gate').dataset.mode='';drawPanel();drawMonth()}
+  if($('dayBox').open)drawDay();if($('setBox').open)drawSettings();
+  if(f&&!document.activeElement.dataset.key){const x=[...document.querySelectorAll('[data-key]')].find(e=>e.dataset.key===f);if(x)x.focus({preventScroll:true})}
+}
+const setMe=v=>{me=v;write('me',v);render(true)};
+function drawGate(ready){
+  const g=$('gate'),mode=ready?'who':'setup';
+  if(mode==='setup'&&g.dataset.mode==='setup')return; // do not wipe what is being typed
+  g.dataset.mode=mode;g.textContent='';
+  if(ready){
+    g.append(el('h1','Who are you?'),btn(nm(0),'who',()=>setMe('0')),btn(nm(1),'who sun',()=>setMe('1')),
+      el('p','Names sync to all devices. This phone remembers which one you are.'));
+    return;
+  }
+  const field=(label,id)=>{const l=el('label',label,'f'),i=el('input');i.id=id;i.maxLength=20;i.required=true;i.autocomplete='off';l.append(i);return l};
+  const a=el('form'),b=el('form');
+  a.append(field('Who chooses first?','g0'),field('Who chooses second?','g1'),el('button','Start','sun'));
+  a.onsubmit=e=>{e.preventDefault();const x=$('g0').value.trim(),y=$('g1').value.trim();if(x&&y){const t=Date.now();D.name0=[x,t];D.name1=[y,t];keep();render();sync()}};
+  const l=field('Sync link','gl'),s=el('p');s.id='gs';s.setAttribute('role','status');l.firstElementChild.maxLength=500;
+  b.append(l,el('button','Connect'),s);
+  b.onsubmit=e=>{e.preventDefault();connect($('gl').value)};
+  g.append(el('h1','Our big dinner'),a,el('h2','Already set up on another device?'),b);
+}
+function drawPanel(){
+  const p=$('panel'),c=cycle(),who=c.k%2,pick=get('pick:'+c.k),mine=me==='shared'||+me===who,wide=wideMQ.matches;
+  p.textContent='';
+  const choosing=c.open&&!pick&&mine;
+  p.className=choosing&&!wide?'':'card';
+  if(choosing){
+    p.append(el('h1',nm(who)+', pick our dinner'),el('p',c.days===0?'For tonight!':'For '+long(c.date),'line'));
+    const box=el('div',null,'pick'),t=three(c.k);
+    t.forEach(d=>box.append(btn(d,'',()=>set('pick:'+c.k,d),'pick '+d)));
+    p.append(t.length?box:el('p','No dishes yet. Add some in Settings.'));
+    if(pool().length>3)p.append(btn('Show different dishes','quiet',()=>set('round:'+c.k,(get('round:'+c.k)||0)+1)));
+  }else{
+    p.append(el('h2','Big dinner'),el('div',c.days===0?'Tonight':c.days+(c.days===1?' day':' days'),'big'));
+    const w=el('div',null,'line');w.append(el('div',fmt(c.date,{weekday:'short',day:'numeric',month:'long'})));
+    const sameMonth=new Date(c.date*DAY).getUTCMonth()===new Date(c.choose*DAY).getUTCMonth();
+    w.append(el('div',pick?'On the menu: '+pick:c.open?nm(who)+' is choosing now':nm(who)+' chooses on '+fmt(c.choose,{weekday:'short',day:'numeric',...(sameMonth?{}:{month:'long'})})));
+    p.append(w);
+    if(pick&&mine){const r=el('div',null,'row');r.append(btn('Send choice','',()=>{const text='Next big dinner: '+pick;if(navigator.share)navigator.share({text}).catch(()=>{});else location.href='sms:?&body='+encodeURIComponent(text)}),btn('Change dish','quiet',()=>set('pick:'+c.k,null)));p.append(r)}
+    p.append(el('h2','Shopping'));
+    if(!pick)p.append(el('p','Appears once a dish is chosen'));
+    else{
+      const ul=el('ul',null,'shop');
+      items(listOf(pick)).forEach(i=>{const key='got:'+c.k+':'+i,on=get(key)===true,li=el('li'),l=el('label'),b=el('input');b.type='checkbox';b.checked=on;b.dataset.key=key;b.onchange=()=>set(key,b.checked);l.append(b,el('span',i,on?'got':''));li.append(l);ul.append(li)});
+      p.append(ul.children.length?ul:el('p','Nothing on the list yet.'),btn('Edit list','quiet',()=>{$('listTitle').textContent=pick;$('listText').value=listOf(pick);$('listBox').dataset.dish=pick;$('listBox').showModal()}));
+    }
+  }
+  if(wide){p.append(btn('Add to calendar','sun wide',addToCalendar));p.append(btn('Settings','quiet push',openSettings))}
+}
+function drawMonth(){
+  const s=$('month'),[y,m]=view,first=Date.UTC(y,m,1)/DAY,len=new Date(Date.UTC(y,m+1,0)).getUTCDate(),blank=(new Date(first*DAY).getUTCDay()+6)%7;
+  s.textContent='';
+  const go=n=>()=>{const d=new Date(Date.UTC(view[0],view[1]+n,1));view=[d.getUTCFullYear(),d.getUTCMonth()];render()};
+  const h=el('div',null,'mhead'),a=btn('‹','',go(-1),'prev'),b=btn('›','',go(1),'next');a.setAttribute('aria-label','Previous month');b.setAttribute('aria-label','Next month');
+  h.append(el('h2',fmt(first,{month:'long',year:'numeric'})),a,b);
+  const g=el('div',null,'grid');
+  'MTWTFSS'.split('').forEach(x=>g.append(el('div',x,'wd')));
+  for(let i=0;i<blank;i++)g.append(el('div'));
+  for(let n=0;n<len;n++){const d=first+n,ev=eventsOn(d),c=btn(null,'day'+(d===today()?' today':''),()=>{openDay=d;$('evText').value='';$('evRepeat').value='0';drawDay();$('dayBox').showModal()},'day'+d);
+    c.setAttribute('aria-label',long(d)+(d===today()?', today':'')+(ev.length?': '+ev.map(e=>e.t).join(', '):''));
+    const cs=el('div',null,'chips');ev.slice(0,2).forEach(e=>cs.append(el('div',e.t,'chip '+e.c)));if(ev.length>2)cs.append(el('div','+'+(ev.length-2)+' more','more'));
+    c.append(el('span',n+1),cs);g.append(c)}
+  s.append(h,g);
+  const key=el('div',null,'key');key.append(el('span','Big dinner','d'),el('span','Choosing day','p'),el('span','Other'));s.append(key);
+  if(!wideMQ.matches)s.append(btn('Add to calendar','wide',addToCalendar),btn('Settings','quiet wide',openSettings));
+}
+function drawDay(){
+  $('dayTitle').textContent=long(openDay);const box=$('dayItems');box.textContent='';const ev=eventsOn(openDay);
+  if(!ev.length)box.append(el('p','Nothing planned.'));
+  ev.forEach(e=>{const r=el('div',null,'item');r.append(el('span',e.t+(e.r?' (every '+(e.r===7?'week':'2 weeks')+')':'')));if(e.key){const b=btn(e.r?'Remove all':'Remove','quiet',()=>set(e.key,null),'rm'+e.key);b.setAttribute('aria-label',b.textContent+' '+e.t);r.append(b)}box.append(r)});
+}
+$('addEvent').onsubmit=e=>{e.preventDefault();const t=$('evText').value.trim();if(!t)return;$('evText').value='';
+  set('ev:'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),{t,d:openDay,r:+$('evRepeat').value});$('dayBox').close()};
+$('listForm').onsubmit=e=>{e.preventDefault();set('list:'+$('listBox').dataset.dish,items($('listText').value).join('\n'));$('listBox').close()};
+function openSettings(){$('link').value=link;drawSettings();$('setBox').showModal()}
+function drawSettings(){
+  const m=$('setMe');m.textContent='';[['0',nm(0)],['1',nm(1)],['shared','Both of us']].forEach(([v,t])=>{const b=btn(t,me===v?'sun':'quiet',()=>setMe(v),'me'+v);b.setAttribute('aria-pressed',me===v);m.append(b)});
+  [0,1].forEach(i=>{const f=$('n'+i);if(document.activeElement!==f)f.value=names()[i]||''});
+  const l=$('dishes');l.textContent='';pool().forEach(d=>{const r=el('div',null,'item'),b=btn('Remove','quiet',()=>set('dish:'+d,false),'rmdish'+d);b.setAttribute('aria-label','Remove '+d);r.append(el('span',d),b);l.append(r)});
+}
+[0,1].forEach(i=>$('n'+i).onchange=e=>{const v=e.target.value.trim();if(v)set('name'+i,v);else e.target.value=names()[i]||''});
+$('addDish').onsubmit=e=>{e.preventDefault();const v=$('dishText').value.trim();$('dishText').value='';if(v&&!pool().some(d=>d.toLowerCase()===v.toLowerCase()))set('dish:'+v,true)};
+$('linkForm').onsubmit=e=>{e.preventDefault();connect($('link').value)};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+function addToCalendar(){ // dinner.ics sits next to this page
+  const u=new URL('dinner.ics',location.href);
+  if(u.protocol==='https:'&&/iPhone|iPad|Macintosh/.test(navigator.userAgent))location.href=u.href.replace(/^https:/,'webcal:');
+  else{const a=el('a');a.href=u.href;a.download='dinner.ics';a.click()}
+}
+
+/* ---------- Sync: read the shared copy, combine, write back only if something is new ---------- */
+let link=read('link')||'',busy=false,again=false,firstTime=false;
+const note=t=>{$('status').textContent=t;if($('gs'))$('gs').textContent=t};
+function connect(v){
+  v=v.trim();
+  if(v){let u;try{u=new URL(v)}catch(e){return note('That is not a full link. It should start with https://')}
+    if(u.protocol!=='https:'&&u.hostname!=='localhost')return note('The link should start with https://');
+    if(/(firebaseio\.com|firebasedatabase\.app)$/.test(u.hostname)&&!u.pathname.endsWith('.json')){u.pathname=(u.pathname.replace(/\/+$/,'')||'/dinner')+'.json'}
+    v=u.href}
+  link=v;write('link',v);$('link').value=v;firstTime=true;
+  if(!v)return note('Not connected');note('Connecting...');sync();
+}
+async function sync(){
+  if(!link)return;if(busy){again=true;return}busy=true;const url=link,join=firstTime;
   try{
-    if(dirty&&!first)await send();
-    else{const before=data(),r=await fetch(link,{cache:'no-store'});if(!r.ok)throw 0;const v=await r.json();
-      if(v===null)await send();
-      else if(data()===before){const o=Object.assign({pick:null,got:[],lists:{}},JSON.parse(v));Object.assign(s,o);mark(false);
-        if(data()!==before){save();draw();[0,1].forEach(i=>document.getElementById('n'+i).value=(s.names||['Cook 1','Cook 2'])[i]);board()}}}
+    const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw r.status;
+    let v=await r.json();if(typeof v==='string')v=JSON.parse(v);
+    const isNew=!!v&&v.v===2,theirs=v?parse(v):{};
+    if(url!==link)return;
+    const was=names().join('|'),next=clean(merge(D,theirs,join));firstTime=false;
+    if(!same(next,D)){D=next;keep();if(join&&was!=='|'&&names().join('|')!==was&&me!=='shared')me=null;render()}
+    if(!isNew||!same(D,theirs)){const w=await fetch(url,{method:'PUT',body:JSON.stringify(JSON.stringify({v:2,d:D}))});if(!w.ok)throw w.status}
     note('Synced');
-  }catch(e){note('Cannot sync. Check the link and your internet.')}
-  busy=false;
+  }catch(e){note(e===401||e===403||e===423?'The database refused. Its access rules may have expired.':'Cannot sync right now. Changes are saved here and will be sent later.')}
+  finally{busy=false;if(again){again=false;sync()}}
 }
-const box=document.getElementById('link');box.value=link;
-box.onchange=()=>{link=box.value.trim();try{localStorage.setItem('link',link)}catch(e){}pull(true)};
-pull();setInterval(pull,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+note(link?'Connecting...':'Not connected');
+wideMQ.onchange=padMQ.onchange=()=>render();
+render();sync();setInterval(()=>render(),30000);setInterval(()=>{if(!document.hidden)sync()},10000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();sync()}});
 </script>
 </body>
 </html>
