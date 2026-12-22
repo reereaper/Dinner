@@ -1,6 +1,13 @@
-// Shows the dinner notifications and opens the app when one is tapped.
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+// Always opens the newest version of the app, shows the dinner notifications, and opens the app when one is tapped.
+let updating = false;
+self.addEventListener('install', () => { updating = !!self.registration.active; self.skipWaiting(); });
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  await self.clients.claim();
+  if (updating) for (const c of await self.clients.matchAll({ type: 'window' })) c.navigate(c.url).catch(() => {});
+})()));
+self.addEventListener('fetch', e => {
+  if (e.request.mode === 'navigate') e.respondWith(fetch(e.request.url, { cache: 'no-store' }).catch(() => fetch(e.request)));
+});
 self.addEventListener('push', e => {
   let m = {};
   try { m = e.data.json(); } catch (x) {}
